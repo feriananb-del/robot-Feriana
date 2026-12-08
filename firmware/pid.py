@@ -24,4 +24,6 @@ class PIDController:
 
         self.previous_error = error
 
+        output = max(-100, min(100, output))
+
         return output
