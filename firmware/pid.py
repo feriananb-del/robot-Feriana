@@ -10,20 +10,38 @@ class PIDController:
     def compute(self, setpoint, measurement, dt):
         if dt <= 0:
             raise ValueError("dt harus lebih besar dari 0")
-        
+
         error = setpoint - measurement
 
-        self.integral += error * dt
         derivative = (error - self.previous_error) / dt
 
-        output = (
+        # Hitung kandidat nilai integral
+        integral_candidate = self.integral + error * dt
+
+        # Hitung output menggunakan kandidat integral
+        raw_output = (
             self.kp * error
-            + self.ki * self.integral
+            + self.ki * integral_candidate
             + self.kd * derivative
         )
 
+        # Anti-windup: hentikan integrasi jika saturasi
+        # dan error mendorong output semakin jauh dari batas
+        if (raw_output > 100 and error > 0) or \
+           (raw_output < -100 and error < 0):
+
+            raw_output = (
+                self.kp * error
+                + self.ki * self.integral
+                + self.kd * derivative
+            )
+
+        else:
+            self.integral = integral_candidate
+
         self.previous_error = error
 
-        output = max(-100, min(100, output))
+        # Output saturation
+        output = max(-100, min(100, raw_output))
 
         return output
