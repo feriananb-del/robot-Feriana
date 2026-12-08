@@ -1,0 +1,19 @@
+
+# ROS 2
+build/
+install/
+log/
+
+# Data
+*.bag
+*.db3
+
+# Environment
+.env
+
+# VS Code
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
